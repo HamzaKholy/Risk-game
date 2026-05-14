@@ -111,6 +111,10 @@ class RiskServer:
                     self.send_to(player_name, {"type": "error",
                                             "message": "Bu bölge sana ait değil!"})
                     return
+                if to_data["owner"] == player_name:
+                    self.send_to(player_name, {"type": "error",
+                                            "message": "Kendi bölgenize saldıramazsınız!"})
+                    return
                 if to_t not in TERRITORIES[from_t]["neighbors"]:
                     self.send_to(player_name, {"type": "error",
                                             "message": "Bu bölgeye saldıramazsın!"})
@@ -170,7 +174,10 @@ class RiskServer:
                 self.broadcast_state()
 
             elif action == "end_turn":
-                self.end_turn(player_name)
+                if self.game_state["phase"] == "attack":
+                    self.game_state["phase"] = "fortify"
+                else:
+                    self.end_turn(player_name)
                 self.broadcast_state()
 
     def end_turn(self, player_name):

@@ -788,6 +788,8 @@ class GameWindow(QMainWindow):
         )
         if conquered:
             entry += f"<br><span style='color:#f1c40f;'>✅ <b>{to_t} fethedildi!</b></span>"
+            self.selected_to = None
+            self.to_label.setText("Hedef:   —")
         entry += "</div><hr style='border:0;border-top:1px solid #142030;margin:1px 0;'>"
 
         self._log_entries = self._log_entries[-18:]

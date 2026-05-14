@@ -10,9 +10,9 @@ TERRITORIES = {
     "G4": {"name": "Güney Limanı",   "continent": "Güney", "neighbors": ["G3", "D4"]},
 
     "B1": {"name": "Batı Ovası",     "continent": "Batı",  "neighbors": ["K1", "B2", "B3", "G1"]},
-    "B2": {"name": "Batı Dağları",   "continent": "Batı",  "neighbors": ["K2", "B1", "B4"]},
+    "B2": {"name": "Batı Dağları",   "continent": "Batı",  "neighbors": ["K2", "B1", "B4", "B5"]},
     "B3": {"name": "Batı Ormanı",    "continent": "Batı",  "neighbors": ["B1", "B4", "G1"]},
-    "B4": {"name": "Batı Limanı",    "continent": "Batı",  "neighbors": ["B2", "B3", "G3"]},
+    "B4": {"name": "Batı Limanı",    "continent": "Batı",  "neighbors": ["B2", "B3", "G3", "B5"]},
     "B5": {"name": "Batı Kalesi",    "continent": "Batı",  "neighbors": ["B2", "B4"]},
 
     "D1": {"name": "Doğu Ovası",     "continent": "Doğu",  "neighbors": ["K1", "D2", "D3"]},
