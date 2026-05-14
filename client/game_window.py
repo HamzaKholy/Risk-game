@@ -5,7 +5,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QLabel, QPushButton, QMessageBox, QSpinBox,
-                             QGroupBox, QTextEdit, QFrame,
+                             QGroupBox, QTextEdit, QFrame, QScrollArea,
                              QGraphicsDropShadowEffect, QSizePolicy)
 from PyQt5.QtCore import Qt, pyqtSignal, QObject, QPoint, QRect
 from PyQt5.QtGui import (QFont, QPainter, QColor, QPen, QBrush,
@@ -125,7 +125,7 @@ class DiceWidget(QWidget):
         super().__init__(parent)
         self.rolls    = []
         self.die_color = QColor("#c0392b")
-        self.setFixedHeight(52)
+        self.setFixedHeight(56)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
     def set_rolls(self, rolls, color="#c0392b"):
@@ -479,13 +479,21 @@ class GameWindow(QMainWindow):
 
 
         side = QWidget()
-        side.setFixedWidth(390)
         side.setStyleSheet("QWidget { background-color: #091420; }")
         side_layout = QVBoxLayout()
         side_layout.setSpacing(6)
         side_layout.setContentsMargins(5, 5, 5, 5)
+        side_layout.addStretch(0)
         side.setLayout(side_layout)
-        main_layout.addWidget(side)
+
+        scroll = QScrollArea()
+        scroll.setFixedWidth(390)
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(side)
+        scroll.setStyleSheet("QScrollArea { border: none; background-color: #091420; }"
+                             "QScrollBar:vertical { width: 6px; background: #091420; }"
+                             "QScrollBar::handle:vertical { background: #3a2800; border-radius: 3px; }")
+        main_layout.addWidget(scroll)
 
 
         self.info_box = QGroupBox("⚔  OYUN BİLGİSİ")
@@ -582,8 +590,10 @@ class GameWindow(QMainWindow):
         # ── Attack ────────────────────────────────────────────────────────
         self.attack_box = QGroupBox("⚔  SALDIRI")
         self.attack_box.setStyleSheet(self._box_style())
+        self.attack_box.setFixedHeight(210)
         atk_lay = QVBoxLayout()
-        atk_lay.setSpacing(5)
+        atk_lay.setSpacing(6)
+        atk_lay.setContentsMargins(6, 6, 6, 6)
         self.attack_box.setLayout(atk_lay)
 
         dice_row = QHBoxLayout()
@@ -607,6 +617,7 @@ class GameWindow(QMainWindow):
         # Dice display rows
         for prefix, attr in [("Sal:", "atk_dice"), ("Sav:", "def_dice")]:
             row = QHBoxLayout()
+            row.setContentsMargins(0, 0, 0, 0)
             lbl = QLabel(prefix)
             lbl.setFont(QFont("Georgia", 8))
             lbl.setFixedWidth(32)
