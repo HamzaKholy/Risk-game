@@ -178,7 +178,11 @@ class RiskServer:
                 self.broadcast_state()
 
             elif action == "end_turn":
-                if self.game_state["phase"] == "attack":
+                phase = self.game_state["phase"]
+                if phase == "reinforcement":
+                    self.game_state["players"][player_name]["troops_to_place"] = 0
+                    self.game_state["phase"] = "attack"
+                elif phase == "attack":
                     self.game_state["phase"] = "fortify"
                 else:
                     self.end_turn(player_name)
