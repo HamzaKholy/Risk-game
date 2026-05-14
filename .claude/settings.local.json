@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(tree \"C:\\\\Users\\\\AMR\\\\Downloads\\\\risk_game-main\" -L 3)",
+      "Bash(python -c \"import ast, sys; files = ['client/main.py', 'client/game_window.py']; [print\\(f'OK: {f}'\\) or ast.parse\\(open\\(f\\).read\\(\\)\\) for f in files]; print\\('All syntax checks passed'\\)\")",
+      "Bash(not exist *)"
+    ]
+  }
+}
