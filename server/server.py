@@ -1,4 +1,3 @@
-# server/server.py
 import socket
 import threading
 import json
@@ -10,7 +9,7 @@ class RiskServer:
     def __init__(self, host='0.0.0.0', port=5555):
         self.host = host
         self.port = port
-        self.clients = {}      # {player_name: connection}
+        self.clients = {}
         self.game_state = None
         self.players = []
         self.lock = threading.Lock()
@@ -75,15 +74,13 @@ class RiskServer:
 
     def process_action(self, player_name, msg):
         with self.lock:
-            # تحقق إن كان دور هذا اللاعب
             if self.game_state["current_turn"] != player_name:
-                self.send_to(player_name, {"type": "error", 
+                self.send_to(player_name, {"type": "error",
                                         "message": "Sıra sende değil!"})
                 return
 
             action = msg.get("action")
 
-            # ===== تعزيز =====
             if action == "reinforce":
                 territory = msg["territory"]
                 troops = msg["troops"]
@@ -102,7 +99,6 @@ class RiskServer:
 
                 self.broadcast_state()
 
-            # ===== هجوم =====
             elif action == "attack":
                 from_t = msg["from"]
                 to_t = msg["to"]
@@ -111,7 +107,6 @@ class RiskServer:
                 from_data = self.game_state["territories"][from_t]
                 to_data = self.game_state["territories"][to_t]
 
-                # التحقق
                 if from_data["owner"] != player_name:
                     self.send_to(player_name, {"type": "error",
                                             "message": "Bu bölge sana ait değil!"})
@@ -121,7 +116,6 @@ class RiskServer:
                                             "message": "Bu bölgeye saldıramazsın!"})
                     return
 
-                # رمي النرد
                 from shared.game_logic import roll_dice, resolve_attack
                 def_dice_count = min(2, to_data["troops"])
                 atk_rolls = roll_dice(atk_dice)
@@ -141,7 +135,6 @@ class RiskServer:
                     "defender_loss": def_loss,
                 }
 
-                # هل استُولي على المنطقة؟
                 if to_data["troops"] <= 0:
                     to_data["owner"] = player_name
                     to_data["troops"] = 1
@@ -150,7 +143,6 @@ class RiskServer:
                 else:
                     result["conquered"] = False
 
-                # هل هناك فائز؟
                 winner = check_winner(self.game_state)
                 if winner:
                     self.game_state["winner"] = winner
@@ -159,7 +151,6 @@ class RiskServer:
                 self.broadcast(result)
                 self.broadcast_state()
 
-            # ===== تحريك =====
             elif action == "fortify":
                 from_t = msg["from"]
                 to_t = msg["to"]
@@ -178,18 +169,15 @@ class RiskServer:
                 self.end_turn(player_name)
                 self.broadcast_state()
 
-            # ===== إنهاء الدور =====
             elif action == "end_turn":
                 self.end_turn(player_name)
                 self.broadcast_state()
 
     def end_turn(self, player_name):
-        # انتقل للاعب الآخر
         other = [p for p in self.players if p != player_name][0]
         self.game_state["current_turn"] = other
         self.game_state["phase"] = "reinforcement"
 
-        # احسب الجنود الجدد
         owned = [t for t, d in self.game_state["territories"].items()
                 if d["owner"] == other]
         troops = calculate_reinforcements(owned)

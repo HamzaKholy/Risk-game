@@ -1,4 +1,3 @@
-# client/network.py
 import socket
 import threading
 import json
@@ -8,18 +7,15 @@ class NetworkClient:
         self.host = host
         self.port = port
         self.socket = None
-        self.on_message = None  # callback function
+        self.on_message = None
 
     def connect(self, player_name):
         try:
             self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.socket.connect((self.host, self.port))
-            
-            # أرسل اسم اللاعب
             msg = json.dumps({"name": player_name})
             self.socket.send(msg.encode())
-            
-            threading.Thread(target=self.receive_loop, 
+            threading.Thread(target=self.receive_loop,
                         daemon=True).start()
             return True
         except Exception as e:

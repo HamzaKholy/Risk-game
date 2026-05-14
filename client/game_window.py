@@ -587,7 +587,6 @@ class GameWindow(QMainWindow):
 
         side_layout.addWidget(action_box)
 
-        # ── Attack ────────────────────────────────────────────────────────
         self.attack_box = QGroupBox("⚔  SALDIRI")
         self.attack_box.setStyleSheet(self._box_style())
         self.attack_box.setFixedHeight(210)
@@ -614,7 +613,6 @@ class GameWindow(QMainWindow):
         dice_row.addWidget(self.attack_btn)
         atk_lay.addLayout(dice_row)
 
-        # Dice display rows
         for prefix, attr in [("Sal:", "atk_dice"), ("Sav:", "def_dice")]:
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
@@ -629,7 +627,6 @@ class GameWindow(QMainWindow):
 
         side_layout.addWidget(self.attack_box)
 
-        # ── End Turn ──────────────────────────────────────────────────────
         self.end_turn_btn = QPushButton("🚩  TURU BİTİR")
         self.end_turn_btn.setFont(QFont("Georgia", 11, QFont.Bold))
         self.end_turn_btn.setFixedHeight(46)
@@ -637,7 +634,6 @@ class GameWindow(QMainWindow):
         self.end_turn_btn.clicked.connect(self.do_end_turn)
         side_layout.addWidget(self.end_turn_btn)
 
-        # ── Battle Log ────────────────────────────────────────────────────
         self.log_box = QGroupBox("📜  SAVAŞ KAYITLARI")
         self.log_box.setStyleSheet(self._box_style())
         log_lay = QVBoxLayout()
@@ -651,7 +647,6 @@ class GameWindow(QMainWindow):
 
         side_layout.addWidget(self.log_box)
 
-    # ── Action handlers ────────────────────────────────────────────────────
     def on_territory_clicked(self, tid):
         if not self.is_my_turn():
             return
@@ -725,7 +720,6 @@ class GameWindow(QMainWindow):
         self.from_label.setText("Kaynak:  —")
         self.to_label.setText("Hedef:   —")
 
-    # ── UI update ──────────────────────────────────────────────────────────
     def is_my_turn(self):
         return self.state["current_turn"] == self.player_name
 
@@ -757,7 +751,6 @@ class GameWindow(QMainWindow):
         self.fortify_btn.setEnabled(is_my_turn and phase == "fortify")
         self.end_turn_btn.setEnabled(is_my_turn)
 
-    # ── Network messages ───────────────────────────────────────────────────
     def on_message_received(self, msg):
         if msg["type"] == "state":
             self.signals.state_updated.emit(msg["state"])
@@ -780,11 +773,9 @@ class GameWindow(QMainWindow):
         from_t    = result["from"]
         to_t      = result["to"]
 
-        # Dice widgets
         self.atk_dice_widget.set_rolls(atk_rolls, "#c0392b")
         self.def_dice_widget.set_rolls(def_rolls, "#2980b9")
 
-        # HTML battle log entry
         conquered = result.get("conquered", False)
         entry = (
             f"<div style='margin:2px 0;'>"
