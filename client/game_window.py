@@ -676,9 +676,11 @@ class GameWindow(QMainWindow):
 
         elif phase == "fortify":
             if t_data["owner"] == self.player_name:
-                if not self.selected_from:
+                if not self.selected_from or tid == self.selected_from:
                     self.selected_from = tid
+                    self.selected_to = None
                     self.from_label.setText(f"Kaynak:  {territory_label(tid)}")
+                    self.to_label.setText("Hedef:   —")
                 else:
                     self.selected_to = tid
                     self.to_label.setText(f"Hedef:   {territory_label(tid)}")
@@ -707,7 +709,17 @@ class GameWindow(QMainWindow):
         if not self.selected_from or not self.selected_to:
             QMessageBox.warning(self, "Hata", "Kaynak ve hedef seçin!")
             return
+        if self.selected_from == self.selected_to:
+            QMessageBox.warning(self, "Hata", "Farklı bir hedef seçin!")
+            return
         troops = self.troops_spin.value()
+        available = self.state["territories"][self.selected_from]["troops"] - 1
+        if available < 1:
+            QMessageBox.warning(self, "Hata", "Bu bölgede taşınacak asker yok!")
+            return
+        if troops > available:
+            QMessageBox.warning(self, "Hata", f"En fazla {available} asker taşıyabilirsiniz!")
+            return
         self.network.fortify(self.selected_from, self.selected_to, troops)
 
     def do_end_turn(self):

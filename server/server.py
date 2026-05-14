@@ -167,6 +167,10 @@ class RiskServer:
                     self.send_to(player_name, {"type": "error",
                                             "message": "Her iki bölge de sana ait olmalı!"})
                     return
+                if from_t == to_t or from_data["troops"] - troops < 1:
+                    self.send_to(player_name, {"type": "error",
+                                            "message": "Geçersiz hareket!"})
+                    return
 
                 from_data["troops"] -= troops
                 to_data["troops"] += troops
