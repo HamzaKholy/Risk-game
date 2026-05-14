@@ -19,40 +19,38 @@ class RiskServer:
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server.bind((self.host, self.port))
-        server.listen(2)
+        server.listen(5)
         print(f"Server started on port {self.port}")
         print("Waiting for players...")
 
-        while len(self.players) < 2:
+        while True:
             conn, addr = server.accept()
-            threading.Thread(target=self.handle_new_connection, 
-                        args=(conn, addr)).start()
+            threading.Thread(target=self.handle_new_connection,
+                        args=(conn, addr), daemon=True).start()
 
     def handle_new_connection(self, conn, addr):
-        # استقبال اسم اللاعب
         data = conn.recv(1024).decode()
         msg = json.loads(data)
         player_name = msg["name"]
 
         with self.lock:
+            if len(self.players) >= 2:
+                conn.close()
+                return
             self.clients[player_name] = conn
             self.players.append(player_name)
             print(f"Player connected: {player_name}")
 
-        # انتظر حتى يتصل لاعبان
         while len(self.players) < 2:
             pass
 
-        # ابدأ اللعبة
-        if len(self.players) == 2:
-            with self.lock:
-                if self.game_state is None:
-                    self.game_state = create_initial_state(
-                        self.players[0], self.players[1]
-                    )
-                    self.broadcast_state()
+        with self.lock:
+            if self.game_state is None:
+                self.game_state = create_initial_state(
+                    self.players[0], self.players[1]
+                )
+                self.broadcast_state()
 
-        # استقبل الأوامر
         self.handle_client(conn, player_name)
 
     def handle_client(self, conn, player_name):
@@ -65,7 +63,15 @@ class RiskServer:
                 self.process_action(player_name, msg)
             except:
                 break
+
         print(f"Player disconnected: {player_name}")
+        with self.lock:
+            self.clients.pop(player_name, None)
+            if player_name in self.players:
+                self.players.remove(player_name)
+            if len(self.players) == 0:
+                self.game_state = None
+                print("All players gone. Ready for new game.")
 
     def process_action(self, player_name, msg):
         with self.lock:
