@@ -807,7 +807,9 @@ class GameWindow(QMainWindow):
             msg + "\n\nTekrar oynamak ister misiniz?",
             QMessageBox.Yes | QMessageBox.No,
         )
+        self.network.disconnect()
         if reply == QMessageBox.Yes:
-            self.network.end_turn()
-        else:
-            self.close()
+            from client.main import LoginWindow
+            self.login_window = LoginWindow()
+            self.login_window.show()
+        self.close()
